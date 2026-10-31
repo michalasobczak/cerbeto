@@ -1,0 +1,9 @@
+# The library (training data) and training artefacts stay outside the repository
+/data/
+/runs/
+/checkpoints/
+.remember/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
