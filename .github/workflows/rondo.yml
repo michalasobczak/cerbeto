@@ -1,0 +1,8 @@
+# Rondo: checks that the README, CHANGELOG, specs and tests are present; the result is in the panel at https://app.workwithrondo.com.
+# Repository secrets: RONDO_DOCKER_AUTH_CONFIG, RONDO_LICENSE (Rondo panel, licence page).
+name: Rondo
+on: [push, pull_request]
+jobs:
+  rondo:
+    uses: michalasobczak/workwithrondo/.github/workflows/rondo.yml@v1
+    secrets: inherit
