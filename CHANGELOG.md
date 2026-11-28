@@ -2,6 +2,15 @@
 
 What has actually been delivered, by date (newest first). Intent of changes: `specs/`. Proof: tests.
 
+## 2026-11-28 — arithmetic from a program in big's stream
+
+[0021](specs/0021-big-student.md): a probe at 3.53B tokens (big_facts' recipe for 20M tokens) scored 612/1000 on
+bench1000 against v20's 547, knowledge 155 against 120, so G3 passes at a third of the run; arithmetic stayed at ~6 real
+answers of 100.
+
+- `train/arith.py`: arithmetic problems with their answers, written by a program (the table, column sums, stories,
+  number facts), never bench1000's own; a fifth of `big`'s conversation steps from 4.14B tokens on.
+
 ## 2026-11-24 — docs trimmed to Rondo artefacts
 
 - `docs/*.md` removed (the Polish analysis notes: architecture review, model size and budget, hardware roles, data strategy,

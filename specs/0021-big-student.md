@@ -79,6 +79,7 @@ Two findings of 2026-11-22/23 decide this step:
 | `final_test.py`: `grow big`, arms `big`, `big_facts` | system | created |
 | `StudentConfig.n_loop` (loop of the last core blocks), `tests/test_loop.py` | system | created |
 | `scripts/hf/passk.py` | system | created |
+| `train/arith.py` (arithmetic from a program), `tests/test_arith.py` | system | created |
 | `passages3.jsonl` (40,000; data host) | data | built |
 | `checkpoints/final/big/start` (.15) | data | built |
 
@@ -128,3 +129,8 @@ Two findings of 2026-11-22/23 decide this step:
   | **all** | **547** | **612** |
 
   G3 (all ≥ v20 + 25, knowledge ≥ v20 + 25) already passes at a third of the run (+65, +35). The run goes on to 10B.
+- **Arithmetic added at 4.14B tokens (the user's decision, 2026-11-28):** the probe's 13 of 100 were ~6 real answers
+  (2 + 2, 4 + 4, 2 x 4 ...), the rest a right number said by chance. `arith.py` writes problems with their answers: the
+  table (+, -, x of small numbers, words or digits, many phrasings), two-digit sums worked column by column, short
+  stories, and number facts; never bench1000's own questions. A fifth of the conversation steps (~5% of all), taken from
+  talk2's share; the workers restarted with it, the coordinator went on.

@@ -28,6 +28,7 @@ import torch
 import torch.nn.functional as F
 
 from cerbeto import paths
+from cerbeto.train import arith
 from cerbeto.curriculum import training_stream
 from cerbeto.exams import conversation
 from cerbeto.exams import school as school_exam
@@ -207,7 +208,9 @@ ARM_SHELF_MIX["big"] = {**{s: v * 0.95 / (1 - 0.002) for s, v in ARM_SHELF_MIX["
                         "s2_wiki_plus": 0.05}
 ARM_VALID["big"] = ARM_VALID["bil10"]
 ARM_TURNS["big"] = ARM_TURNS["facts"]
-ARM_PAIR_MIX["big"] = {"facts": 0.25, **{k: v * 0.75 for k, v in ARM_PAIR_MIX["talk2"].items()}}
+# a quarter of the conversations fact pairs; a fifth arithmetic written by a program (`arith.py`, the user's decision,
+# 2026-11-28, at 4.1B of 10B: bench1000 arithmetic was ~6 of 100, mostly by chance), ~5% of all steps, from talk2's share
+ARM_PAIR_MIX["big"] = {"facts": 0.25, "arith": 0.20, **{k: v * 0.55 for k, v in ARM_PAIR_MIX["talk2"].items()}}
 ARM_FACTS["big"] = ARM_FACTS["facts"]
 ARM_PAIR_STEPS["big"] = (1, 4)
 # 1e-4 (as bil10) took edu 12 from 3.08 to 3.78 and back only to 3.53 by 168M tokens (G2 missed, 2026-11-23): 3e-5
@@ -448,6 +451,8 @@ class Pairs:
                 out.append(self.chain(self.rng.sample(self.qa, self.rng.randint(*self.turns)), budget))
             elif kind == "facts":                    # 1-4 fact questions in a row: answer the last one
                 out.append(self.chain(self.rng.sample(self.facts, self.rng.randint(1, 4)), budget))
+            elif kind == "arith":                    # 2-6 sums written by a program: answer the last one
+                out.append(self.chain([arith.problem(self.rng) for _ in range(self.rng.randint(2, 6))], budget))
             elif kind == "memory":                   # facts, other questions, then the facts asked back
                 out.append(self.chain(talk_data.memory_dialogue(self.rng, self.rng.sample(self.qa, 3)), budget))
             else:
