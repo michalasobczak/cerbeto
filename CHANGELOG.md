@@ -10,6 +10,8 @@ answers of 100.
 
 - `train/arith.py`: arithmetic problems with their answers, written by a program (the table, column sums, stories,
   number facts), never bench1000's own; a fifth of `big`'s conversation steps from 4.14B tokens on.
+- `train/skills.py`: logic (orders, all/no rules, counting, patterns), time and units, and answer form, written by a
+  program; 15% of `big`'s conversations from ~4.4B tokens (arithmetic 15%, facts 25%, talk2 45%).
 
 ## 2026-11-24 — docs trimmed to Rondo artefacts
 

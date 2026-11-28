@@ -80,6 +80,7 @@ Two findings of 2026-11-22/23 decide this step:
 | `StudentConfig.n_loop` (loop of the last core blocks), `tests/test_loop.py` | system | created |
 | `scripts/hf/passk.py` | system | created |
 | `train/arith.py` (arithmetic from a program), `tests/test_arith.py` | system | created |
+| `train/skills.py` (logic, time and units, answer form), `tests/test_skills.py` | system | created |
 | `passages3.jsonl` (40,000; data host) | data | built |
 | `checkpoints/final/big/start` (.15) | data | built |
 
@@ -134,3 +135,9 @@ Two findings of 2026-11-22/23 decide this step:
   table (+, -, x of small numbers, words or digits, many phrasings), two-digit sums worked column by column, short
   stories, and number facts; never bench1000's own questions. A fifth of the conversation steps (~5% of all), taken from
   talk2's share; the workers restarted with it, the coordinator went on.
+- **Skills added at ~4.4B tokens (the user's decision, 2026-11-28):** the conversations' loss went from 0.57 to ~0.95 at
+  the restart and down to 0.49 within five hours. `skills.py` writes logic (orders over three or four people, all/no
+  rules over made-up kinds, counting a kind in a list, number patterns, each answer with its steps), time and units
+  (days, months, seasons, clock hours, units of time, length and mass) and answer form (one word, yes or no, true or
+  false, a list of three, repeat, spell, order); never bench1000's own questions. Conversations: facts 25%, arithmetic
+  15%, skills 15%, talk2 45%.
