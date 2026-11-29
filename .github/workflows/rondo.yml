@@ -1,7 +1,9 @@
 # Rondo: checks that the README, CHANGELOG, specs and tests are present; the result is in the panel at https://app.workwithrondo.com.
 # Repository secrets: RONDO_DOCKER_AUTH_CONFIG, RONDO_LICENSE (Rondo panel, licence page).
 name: Rondo
-on: [push, pull_request]
+# Turned off 2026-11-29: the called workflow (michalasobczak/workwithrondo) is gone (404), every push failed at once.
+# Manual runs only; put [push, pull_request] back once it exists again.
+on: workflow_dispatch
 jobs:
   rondo:
     uses: michalasobczak/workwithrondo/.github/workflows/rondo.yml@v1

@@ -2,7 +2,7 @@
 
 What has actually been delivered, by date (newest first). Intent of changes: `specs/`. Proof: tests.
 
-## 2026-11-28 — arithmetic from a program in big's stream
+## 2026-11-28 — arithmetic and skills from a program in big's stream
 
 [0021](specs/0021-big-student.md): a probe at 3.53B tokens (big_facts' recipe for 20M tokens) scored 612/1000 on
 bench1000 against v20's 547, knowledge 155 against 120, so G3 passes at a third of the run; arithmetic stayed at ~6 real
@@ -12,6 +12,16 @@ answers of 100.
   number facts), never bench1000's own; a fifth of `big`'s conversation steps from 4.14B tokens on.
 - `train/skills.py`: logic (orders, all/no rules, counting, patterns), time and units, and answer form, written by a
   program; 15% of `big`'s conversations from ~4.4B tokens (arithmetic 15%, facts 25%, talk2 45%).
+
+## 2026-11-23/24 — big restarted at 3e-5, target 10B
+
+[0021](specs/0021-big-student.md): at a 1e-4 peak edu 12 validation jumped +0.37 over `big/start` and stood at +0.12
+after 168M tokens (kept as `big_1e4`, hidden on the panel since 2026-11-29); the same run at a 3e-5 peak, cosine to 3e-6,
+stayed within −0.015…+0.037 of the start on every shelf at 222M (G2 passed).
+
+- Target raised from 3B to 10B tokens (~12 days at ~10k tokens/s, ending ~2026-12-05); the cosine spans 10B.
+- `diloco.py`: a worker that joins a run under way ramps its rate over its first 200 steps (`REWARM`); weights every hour
+  to `checkpoints/final/big/hourly/` (the last 24 kept).
 
 ## 2026-11-24 — docs trimmed to Rondo artefacts
 

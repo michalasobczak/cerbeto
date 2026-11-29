@@ -33,7 +33,7 @@ model above the chat) · weights: **[michalasobczak/cerbeto](https://huggingface
 | 19 | [0020](specs/0020-fact-questions.md) | `final/facts` | 11-21 | 50M / 12.5B | tuning of `bil10` on 145k fact questions from the shelves | – | bench1000 **525**, knowledge 117/280 (from 69), but shelf validation +0.11–0.22: forgot |
 | 20 | [0020](specs/0020-fact-questions.md) | **`v20-12538M`** (`final/facts2`) | 11-22 | 50M / 12.5B | the same with every other step on the shelves (less forgetting) | ✅ default | bench1000 **547**, knowledge 120/280, shelf validation +0.04–0.07: G3 missed by 0.02 |
 | 21 | [0021](specs/0021-big-student.md) | `final/facts3_r1` … `r5` | 11-22 → 11-23 | tuning / 12.5B | `facts2`'s recipe on more pairs (160k → 203k), then continued tuning from r3 | – | bench1000 530–548, knowledge 106–122: more pairs of the same kind do not move knowledge |
-| 22 | [0021](specs/0021-big-student.md) | `final/big` | 11-23 → | 10B / 22.5B | v20 grown to 287.7M (2 + 24 + 2 blocks, the last 8 core blocks a loop run 1–3 times), shelves + 397k fact pairs incl. basic facts from Simple Wikipedia | – | **training**, 10B tokens at a 3e-5 peak (~12 days; the first try at 1e-4 stopped); then `big_facts` tuning and bench1000 |
+| 22 | [0021](specs/0021-big-student.md) | `final/big` | 11-23 → | 10B / 22.5B | v20 grown to 287.7M (2 + 24 + 2 blocks, the last 8 core blocks a loop run 1–3 times), shelves + 397k fact pairs incl. basic facts from Simple Wikipedia; arithmetic (from 4.14B) and logic, time and answer-form skills (from ~4.4B) written by a program | – | **training**, 10B tokens at a 3e-5 peak (~12 days; the first try at 1e-4 stopped); probe at 3.53B + 20M facts: bench1000 **612**, knowledge 155; then `big_facts` tuning and bench1000 |
 
 **Tokens: run / in all** — tokens read in that run / in the model's whole life. **Chat** — 160 sampled questions, counted right by a
 pattern (`scripts/hf/spot_check.py`). **Bench** — 100 questions asked once, greedy (`scripts/hf/bench.py`). Validation is compared in bits
@@ -68,6 +68,7 @@ from fact tables, none of them in the tuning data; between two models a differen
 | 19 | `facts` | 12.5B | **525** |
 | 20 | `v20-12538M` (`facts2`) | 12.5B | **547** |
 | 21 | `facts3_r1` … `r5` | 12.5B | **541, 539, 548, 530, 537** |
+| 22 | `big` at 3.53B + 20M facts (probe, GPU; v20 547 there) | 16.0B | **612** |
 
 - The one big step is conversation tuning (v5 → v6, +172); everything after it is within ~20 points, about the size of chance.
 - Ten billion tokens of school text raised completing (71 → 79–83) and yes/no (118 → 124), but not knowledge asked as a
@@ -79,6 +80,9 @@ from fact tables, none of them in the tuning data; between two models a differen
   r5 on a GPU, where v20 scores 537, 10 below the CPU). pass@8 of v20 is 661 (knowledge 156): little hidden knowledge,
   and 84 of the 120 knowledge questions it never answers have no pair with their answer in the data
   ([0021](specs/0021-big-student.md)).
+- The 287.7M student at a third of its run, with a short facts tuning, scores 612 against v20's 547 on the same GPU,
+  knowledge 155 against 120 (2026-11-27): the gate (+25 on both) already passes. Arithmetic is still ~6 real answers of
+  100, so problems written by a program joined its stream ([0021](specs/0021-big-student.md)).
 
 **Next:**
 1. ~~`talk10b` as a release~~: failed [0017](specs/0017-talk10.md) G1 (shelves +0.03–0.06); `bil10` was published as `v15-12488M`.
@@ -88,7 +92,8 @@ from fact tables, none of them in the tuning data; between two models a differen
    measured on the 1000-question benchmark. Done: `v20-12538M` is the chat's default (2026-11-22); more pairs did not help (row 21).
 3. **Now: a larger student with basic facts** ([0021](specs/0021-big-student.md)): v20 grown to 287.7M, the last 8 core
    blocks a loop, 10B tokens of the shelves with 397k fact pairs (basic facts from the openings of the most mentioned Simple
-   Wikipedia articles among them), then facts2's tuning. Gate: bench1000 and knowledge each +25 on v20.
+   Wikipedia articles among them), and from ~4.1B arithmetic, logic, time and answer-form problems written by a program;
+   then facts2's tuning. Gate: bench1000 and knowledge each +25 on v20 (passed by the probe at 3.53B: 612, knowledge 155).
 4. Honest answers ([0013](specs/0013-honest-answers.md)).
 
 ## More
