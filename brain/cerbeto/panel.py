@@ -223,7 +223,8 @@ def final() -> dict:
         # 0009 and earlier ended at a step count (target / 4096), 0010 at the token target
         progress = (rows[-1]["tokens"] / target if d.name in ("bil", "bil2", "bil2-avg", "bil10", "bil20", "talk", "talk2", "talk10", "talk10b", "v16k", "vext", "honest", "big", "big_facts") else rows[-1]["step"] / total) if rows and total else 0
         passes = [r["passes"] for r in rows if "passes" in r]
-        arms.append({"name": d.name, "state": state, "total_steps": total, "rows": _thin(rows),
+        arms.append({"name": d.name, "state": state, "total_steps": total, "rows": _thin([r for r in rows if "valid" not in r]),
+                     # validation rows go in full under "valid"; mixed in, an even thinning step kept only them (big, 2026-11-30)
                      "last": rows[-1] if rows else None, "valid": [{**r, "valid_bpb": _bpb(r, ARM_VOCAB.get(d.name, 8192))} for r in rows if "valid" in r],
                      "vocab": ARM_VOCAB.get(d.name, 8192),
                      "progress": progress, "last_passes": passes[-1] if passes else None,
