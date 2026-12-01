@@ -84,6 +84,7 @@ def main() -> None:
     ch = sub.add_parser("chat", help="talk to a student in the terminal")
     ch.add_argument("--student", default="growing")
     ch.add_argument("--version", help="checkpoint version, e.g. v0032 (default: latest)")
+    ch.add_argument("--checkpoint", help="a checkpoint folder anywhere (e.g. a Hugging Face download) instead of --student/--version")
     ch.add_argument("--k", type=int, default=4, help="passes of the recurrent core")
     ch.add_argument("--temperature", type=float, default=0.7)
     ch.add_argument("--device", help="mps / cpu (default: best available)")
@@ -181,7 +182,7 @@ def main() -> None:
         sys.exit(0 if run_teacher_exam(args.teacher, args.per_skill, args.seed)["summary"]["passed"] else 1)
     elif args.group == "chat":
         from cerbeto.talk import run as run_chat
-        run_chat(args.student, args.version, args.device, args.k, args.temperature, args.say, args.stats, args.memory)
+        run_chat(args.student, args.version, args.device, args.k, args.temperature, args.say, args.stats, args.memory, args.checkpoint)
     elif args.group == "panel":
         from cerbeto.panel import run as run_panel
         run_panel(host=args.host, port=args.port)

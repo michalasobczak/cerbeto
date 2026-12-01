@@ -110,20 +110,28 @@ From `brain/` ([uv](https://docs.astral.sh/uv/)):
 ```bash
 uv run pytest
 ```
+Download a published version from Hugging Face and talk to it in the terminal:
 ```bash
-uv run cerbeto chat
+uv run hf download michalasobczak/cerbeto --revision v20-12538M --local-dir ../checkpoints/hf/v20
 ```
 ```bash
-uv run python -m cerbeto.train.final_test train bil2
+uv run cerbeto chat --checkpoint ../checkpoints/hf/v20 --k 1
 ```
+Talk to it by voice (http://127.0.0.1:8766):
+```bash
+uv run cerbeto serve --checkpoint ../checkpoints/hf/v20 --device cpu
+```
+The 1000-question benchmark of a published version (a hub tag or a checkpoint folder):
+```bash
+uv run --with huggingface_hub python ../scripts/hf/bench1000.py v20-12538M
+```
+The training panel (http://127.0.0.1:8765):
 ```bash
 uv run cerbeto panel
 ```
-```bash
-uv run cerbeto serve --student final --version v6-1032M --device cpu   # talk to it by voice: http://127.0.0.1:8766
-```
-Library download and shelves: `scripts/download_library.sh`, `uv run cerbeto library build`; training on several GPUs: `scripts/gpu/diloco.sh`;
-the quick benchmark: `uv run --with huggingface_hub python ../scripts/hf/bench.py v6-1032M checkpoints/final/bil2-avg/final`.
+Training needs the library: `scripts/download_library.sh`, then `uv run cerbeto library build` and `library tokenize` (the shelves); the arms are
+in `cerbeto/train/final_test.py` (`uv run python -m cerbeto.train.final_test train <arm>`), training on several GPUs:
+`scripts/gpu/diloco.sh`.
 
 ## License
 Cerbeto — concept, specifications and code — © 2026 Michał Sobczak.

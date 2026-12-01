@@ -185,8 +185,12 @@ class Printer:
 
 def run(student: str, version: str | None, device: str | None, k: int, temperature: float,
         says: list[str] | None = None, stats: bool = False,
-        memory: bool = False) -> None:
-    model, version, dev = load_student(student, version, device)
+        memory: bool = False, checkpoint: str | None = None) -> None:
+    if checkpoint:                  # a folder anywhere, e.g. a Hugging Face download
+        model, version, dev = load_checkpoint(checkpoint, device)
+        student = "checkpoint"
+    else:
+        model, version, dev = load_student(student, version, device)
     talker = Talker(model, dev, k, temperature)
     talker.memory = memory
     info = f"{student}/{version} · {model.num_params():,} parameters · {dev}"
