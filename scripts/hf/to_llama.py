@@ -58,7 +58,7 @@ dst.tie_weights()
 
 ids = torch.tensor([[EOS] + tok.encode("<|human|> Tell me a story about a cat.\n<|student|><|answer|> Once upon a time, there was a cat").ids])
 with torch.no_grad():
-    a, b = src(ids, 1), dst(ids).logits
+    a, b = src(ids, K), dst(ids).logits
 diff = (a - b).abs().max().item()
 same_argmax = (a.argmax(-1) == b.argmax(-1)).float().mean().item()
 print(f"max |logit diff| {diff:.2e} · same argmax {same_argmax:.3f}")

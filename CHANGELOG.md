@@ -2,6 +2,17 @@
 
 What has actually been delivered, by date (newest first). Intent of changes: `specs/`. Proof: tests.
 
+## 2026-12-01 — v22 preview in the browser chat
+
+[0021](specs/0021-big-student.md): `big/hourly/006993M` (287.7M, 7.0B of 10B tokens, before its fact tuning) is the chat
+Space's default as **v22 preview** (382 MB int8; v20, v15 and v6 stay in the picker). Publishing moved to the MacBook.
+
+- `to_llama.py`: the logit check runs the original at the same K as the unrolled copy (it compared K = 1 with K = 2).
+- `export_web.py`: the loop blocks' weights, shared by their K copies, stayed fp32 (616 MB); now uint8 with a
+  DequantizeLinear (382 MB), greedy output still the same as PyTorch.
+- Chat page: parameters and download size from `models.json` (`publish_space.py --params --mb`), no longer fixed at
+  106.8M / ~110 MB.
+
 ## 2026-11-28 — arithmetic and skills from a program in big's stream
 
 [0021](specs/0021-big-student.md): a probe at 3.53B tokens (big_facts' recipe for 20M tokens) scored 612/1000 on

@@ -68,11 +68,11 @@ footer{color:var(--mut);font-size:12px;margin-top:6px}.phone{display:none}
 <body>
 <div class="wrap">
 <header>
-  <div><h1>🐣 Cerbeto:106M <span class="ver" id="ver"></span></h1><div class="trained" id="trained"></div></div>
+  <div><h1>🐣 Cerbeto:<span id="psize">106M</span> <span class="ver" id="ver"></span></h1><div class="trained" id="trained"></div></div>
   <div class="sub">A small language model trained from scratch on a Mac mini and other commodity hardware and raised like a child. It runs entirely in your browser.
     <a href="https://huggingface.co/michalasobczak/cerbeto" target="_blank">Model card</a> · <a href="https://github.com/michalasobczak/cerbeto" target="_blank">GitHub</a></div>
-  <label class="pick">model <select id="model" title="each model is downloaded once (~110 MB) and kept by the browser"></select></label>
-  <div class="badges"><span class="badge">106.8M parameters</span><span class="badge">🇬🇧 English only</span></div>
+  <label class="pick">model <select id="model" title="each model is downloaded once and kept by the browser"></select></label>
+  <div class="badges"><span class="badge"><span class="params">106.8M</span> parameters</span><span class="badge">🇬🇧 English only</span></div>
 </header>
 
 <aside>
@@ -88,10 +88,10 @@ footer{color:var(--mut);font-size:12px;margin-top:6px}.phone{display:none}
     <div class="what" id="what"></div>
   </div>
   <div class="chathead"><span class="nm">🐣 Cerbeto</span><span class="ver" id="ver2"></span><span class="lb" id="hlabel"></span>
-    <span class="sm">106.8M parameters, trained from scratch · runs in your browser · huggingface.co/spaces/michalasobczak/cerbeto-chat</span></div>
+    <span class="sm"><span class="params">106.8M</span> parameters, trained from scratch · runs in your browser · huggingface.co/spaces/michalasobczak/cerbeto-chat</span></div>
   <div id="log">
     <div class="lang">🇬🇧 <b>English only.</b> Cerbeto learned only English — write to it in simple English.<br>You are talking to <b id="talkto"></b>.</div>
-    <div class="sys" id="status">Loading the model (~110 MB, once — the browser keeps it)…<div class="bar"><i id="prog"></i></div></div>
+    <div class="sys" id="status">Loading the model (~<span id="mb">110</span> MB, once — the browser keeps it)…<div class="bar"><i id="prog"></i></div></div>
   </div>
   <form id="f"><input type="text" id="q" placeholder="Write in English… e.g. Tell me a story about a cat." autocomplete="off" disabled><button class="send" id="send" disabled>Send</button></form>
   <div class="opts">
@@ -291,6 +291,9 @@ for (const m of MODELS) { const o = document.createElement("option"); o.value = 
 $("#model").onchange = e => { store.set(e.target.value); location.search = "?m=" + encodeURIComponent(e.target.value); };
 $("#talkto").textContent = MODEL.label;
 $("#about").textContent = MODEL.note ? MODEL.note + "." : "";
+const PARAMS = MODEL.params || "106.8M";      // models.json may give params and mb (the 287.7M v22: 382 MB); older entries are 106.8M, ~110 MB
+document.querySelectorAll(".params").forEach(e => e.textContent = PARAMS);
+$("#psize").textContent = Math.round(parseFloat(PARAMS)) + "M"; $("#mb").textContent = MODEL.mb || 110;
 
 // how many tokens the model has read in its whole life, on a 20B scale, 1000B for comparison
 // (only the tokens already read are filled; the orange tick = the model in this page)

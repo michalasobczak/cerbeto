@@ -23,6 +23,8 @@ ap.add_argument("--short", help="badge next to the name, e.g. v6 or preview")
 ap.add_argument("--label", help="the line in the model picker")
 ap.add_argument("--tokens", type=float, help="tokens read in the model's whole life")
 ap.add_argument("--note", default="", help="one sentence under the chat")
+ap.add_argument("--params", help="parameters shown on the page, e.g. 287.7M (default 106.8M)")
+ap.add_argument("--mb", type=int, help="download size shown while loading (default ~110)")
 ap.add_argument("--default", action="store_true")
 ap.add_argument("--keep", action="store_true")
 ap.add_argument("--remove", action="store_true")
@@ -43,6 +45,9 @@ models = [m for m in models if m["tag"] not in gone]
 if not a.remove:
     entry = {"tag": a.tag, "short": a.short or old["short"], "label": a.label or old["label"],
              "tokens": a.tokens or old["tokens"], "note": a.note or (old or {}).get("note", "")}
+    for k in ("params", "mb"):
+        if getattr(a, k) or (old or {}).get(k):
+            entry[k] = getattr(a, k) or old[k]
     models.insert(0 if a.default or not models else len(models), entry)
 
 # each checkpoint in its own folder: browsers cache the model by its address, so a new tag is always downloaded
