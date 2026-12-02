@@ -2,6 +2,13 @@
 
 What has actually been delivered, by date (newest first). Intent of changes: `specs/`. Proof: tests.
 
+## 2026-12-02 — bench1000 of big at 7.0B tokens: 737
+
+[0021](specs/0021-big-student.md): `big/hourly/006993M` (the chat's v22 preview), no facts tuning, K = 2: **737** of
+1000 (v20 547, the probe at 3.53B 612); knowledge 169, completing 105, memory 116, arithmetic 100 of 100. The arithmetic
+part asks the table `arith.py` teaches, so it no longer tells models apart (without it: 637 against 541). Run on the
+MacBook's GPU (`BENCH_DEVICE=mps`, 31 min).
+
 ## 2026-12-01 — v22 preview in the browser chat
 
 [0021](specs/0021-big-student.md): `big/hourly/006993M` (287.7M, 7.0B of 10B tokens, before its fact tuning) is the chat

@@ -141,3 +141,19 @@ Two findings of 2026-11-22/23 decide this step:
   (days, months, seasons, clock hours, units of time, length and mass) and answer form (one word, yes or no, true or
   false, a list of three, repeat, spell, order); never bench1000's own questions. Conversations: facts 25%, arithmetic
   15%, skills 15%, talk2 45%.
+- **bench1000 at 7.0B tokens (2026-12-02, the user asked):** `big/hourly/006993M` (the chat's v22 preview), no facts
+  tuning, K = 2, on the MacBook's GPU (`BENCH_DEVICE=mps`, 31 min):
+
+  | part | v20 (`facts2`) | probe (3.53B + 20M facts) | big at 7.0B |
+  |---|---|---|---|
+  | yes/no | 122 | 119 | 120 |
+  | preschool | 117 | 130 | 127 |
+  | knowledge | 120 | 155 | **169** |
+  | arithmetic | 6 | 13 | **100** |
+  | complete | 80 | 90 | **105** |
+  | memory | 102 | 105 | **116** |
+  | **all** | **547** | **612** | **737** |
+
+  Arithmetic 100 of 100 is right ("Sixteen minus six makes ten."), but bench1000 asks the small-number table in the same
+  forms `arith.py` teaches (only its exact strings are left out), so that part no longer tells models apart; without it
+  637 against v20's 541. Knowledge rose without the facts tuning (155 → 169).

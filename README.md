@@ -69,6 +69,7 @@ from fact tables, none of them in the tuning data; between two models a differen
 | 20 | `v20-12538M` (`facts2`) | 12.5B | **547** |
 | 21 | `facts3_r1` … `r5` | 12.5B | **541, 539, 548, 530, 537** |
 | 22 | `big` at 3.53B + 20M facts (probe, GPU; v20 547 there) | 16.0B | **612** |
+| 22 | `big` at 7.0B, no facts tuning (v22 preview, MPS) | 19.5B | **737** (637 without arithmetic) |
 
 - The one big step is conversation tuning (v5 → v6, +172); everything after it is within ~20 points, about the size of chance.
 - Ten billion tokens of school text raised completing (71 → 79–83) and yes/no (118 → 124), but not knowledge asked as a
@@ -83,6 +84,9 @@ from fact tables, none of them in the tuning data; between two models a differen
 - The 287.7M student at a third of its run, with a short facts tuning, scores 612 against v20's 547 on the same GPU,
   knowledge 155 against 120 (2026-11-27): the gate (+25 on both) already passes. Arithmetic is still ~6 real answers of
   100, so problems written by a program joined its stream ([0021](specs/0021-big-student.md)).
+- At 7.0B tokens, before any facts tuning, it scores 737 (2026-12-02): knowledge 169, completing 105, memory 116. Its
+  arithmetic is 100 of 100, but bench1000 asks the same small-number table that `arith.py` teaches, so that part no
+  longer tells models apart; without it 637 against v20's 541.
 
 **Next:**
 1. ~~`talk10b` as a release~~: failed [0017](specs/0017-talk10.md) G1 (shelves +0.03–0.06); `bil10` was published as `v15-12488M`.
@@ -93,7 +97,7 @@ from fact tables, none of them in the tuning data; between two models a differen
 3. **Now: a larger student with basic facts** ([0021](specs/0021-big-student.md)): v20 grown to 287.7M, the last 8 core
    blocks a loop, 10B tokens of the shelves with 397k fact pairs (basic facts from the openings of the most mentioned Simple
    Wikipedia articles among them), and from ~4.1B arithmetic, logic, time and answer-form problems written by a program;
-   then facts2's tuning. Gate: bench1000 and knowledge each +25 on v20 (passed by the probe at 3.53B: 612, knowledge 155).
+   then facts2's tuning. Gate: bench1000 and knowledge each +25 on v20 (passed by the probe at 3.53B: 612, knowledge 155; at 7.0B 737, knowledge 169).
 4. Honest answers ([0013](specs/0013-honest-answers.md)).
 
 ## More
