@@ -8,6 +8,49 @@ model above the chat) · weights: **[michalasobczak/cerbeto](https://huggingface
 
 ![Cerbeto: where it started, where it is, the plan for 10B tokens on the 287.7M student](docs/cerbeto.gif)
 
+## Architecture
+
+**The model** (the 287.7M student, [0021](specs/0021-big-student.md)): a decoder-only transformer whose last 8 core blocks
+form a loop. The loop runs K times with the same weights (K drawn from 1–3 in training, 2 in use), so the model can
+"think longer" without more parameters.
+
+```mermaid
+flowchart LR
+  TOK["tokens<br/>BPE, 16,384"] --> EMB["embedding<br/>896 wide"]
+  EMB --> PRE["prelude<br/>2 blocks"]
+  PRE --> CORE["core<br/>16 blocks, once"]
+  CORE --> LOOP["loop<br/>last 8 core blocks"]
+  LOOP -- "× K, shared weights" --> LOOP
+  LOOP --> CODA["coda<br/>2 blocks"]
+  CODA --> NORM["RMSNorm"]
+  NORM --> HEAD["head<br/>tied to the embedding"]
+  HEAD --> NEXT["next token"]
+```
+
+Every block: RMSNorm → attention (28 heads × 32, RoPE) → RMSNorm → SwiGLU (2,432), each with a residual connection.
+
+**From data to chat:**
+
+```mermaid
+flowchart LR
+  subgraph DATA["Data"]
+    SH["library shelves<br/>stories, speech, dialogue,<br/>books, textbooks, edu, wiki"]
+    FA["fact question pairs<br/>written by an LLM teacher"]
+    PR["arithmetic, logic, time<br/>written by a program"]
+  end
+  subgraph TRAIN["Training: DiLoCo"]
+    W1["worker 1"] --> AVG["average<br/>every 500 steps"]
+    W2["worker 2"] --> AVG
+    W3["worker 3"] --> AVG
+  end
+  DATA --> TRAIN
+  TRAIN --> CK["checkpoints"]
+  CK --> EV["evaluation<br/>loss per shelf, bench1000"]
+  CK --> HF["Hugging Face<br/>weights"]
+  HF --> WEB["browser chat<br/>ONNX int8"]
+  HF --> LOC["local: cerbeto chat,<br/>serve with voice"]
+```
+
 ## Checkpoints (2026-11-23)
 
 | # | Spec | Checkpoint | Date | Tokens: run / in all | What it is | In the chat | Results |

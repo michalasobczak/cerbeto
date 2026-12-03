@@ -2,6 +2,11 @@
 
 What has actually been delivered, by date (newest first). Intent of changes: `specs/`. Proof: tests.
 
+## 2026-12-03 — Architecture diagrams in the README
+
+README: an Architecture section with two Mermaid diagrams, the 287.7M model (prelude, core, the 8-block loop run K
+times, coda, tied head) and the path from data through DiLoCo training to checkpoints, evaluation and the chats.
+
 ## 2026-12-02 — bench1000 of big at 7.0B tokens: 737
 
 [0021](specs/0021-big-student.md): `big/hourly/006993M` (the chat's v22 preview), no facts tuning, K = 2: **737** of
