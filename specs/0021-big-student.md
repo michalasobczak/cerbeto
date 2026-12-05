@@ -157,3 +157,18 @@ Two findings of 2026-11-22/23 decide this step:
   Arithmetic 100 of 100 is right ("Sixteen minus six makes ten."), but bench1000 asks the small-number table in the same
   forms `arith.py` teaches (only its exact strings are left out), so that part no longer tells models apart; without it
   637 against v20's 541. Knowledge rose without the facts tuning (155 → 169).
+- **The run's end (2026-12-05):** 10.0B tokens at 07:20 UTC, `big/final`; validation edu 12 3.159, textbooks 2.171,
+  speech 3.047 (7.6B: 3.186, 2.205, 3.066). bench1000, K = 2, MPS, same as above:
+
+  | part | big at 7.0B | at 8.3B | **at 10B (`big/final`)** |
+  |---|---|---|---|
+  | yes/no | 120 | 120 | 118 |
+  | preschool | 127 | 127 | 121 |
+  | knowledge | 169 | 164 | **170** |
+  | arithmetic | 100 | 100 | 100 |
+  | complete | 105 | 105 | 107 |
+  | memory | 116 | 109 | 113 |
+  | **all** | **737** | **725** | **729** |
+
+  From 7.0B on the score stays at ~730, within chance, while the shelves' loss still fell. `big_facts` (facts2's
+  tuning, 50M tokens) started on `big/final` the same day.

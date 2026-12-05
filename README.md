@@ -76,7 +76,7 @@ flowchart LR
 | 19 | [0020](specs/0020-fact-questions.md) | `final/facts` | 11-21 | 50M / 12.5B | tuning of `bil10` on 145k fact questions from the shelves | – | bench1000 **525**, knowledge 117/280 (from 69), but shelf validation +0.11–0.22: forgot |
 | 20 | [0020](specs/0020-fact-questions.md) | **`v20-12538M`** (`final/facts2`) | 11-22 | 50M / 12.5B | the same with every other step on the shelves (less forgetting) | ✅ default | bench1000 **547**, knowledge 120/280, shelf validation +0.04–0.07: G3 missed by 0.02 |
 | 21 | [0021](specs/0021-big-student.md) | `final/facts3_r1` … `r5` | 11-22 → 11-23 | tuning / 12.5B | `facts2`'s recipe on more pairs (160k → 203k), then continued tuning from r3 | – | bench1000 530–548, knowledge 106–122: more pairs of the same kind do not move knowledge |
-| 22 | [0021](specs/0021-big-student.md) | `final/big` | 11-23 → | 10B / 22.5B | v20 grown to 287.7M (2 + 24 + 2 blocks, the last 8 core blocks a loop run 1–3 times), shelves + 397k fact pairs incl. basic facts from Simple Wikipedia; arithmetic (from 4.14B) and logic, time and answer-form skills (from ~4.4B) written by a program | – | **training**, 10B tokens at a 3e-5 peak (~12 days; the first try at 1e-4 stopped); probe at 3.53B + 20M facts: bench1000 **612**, knowledge 155; 7.0B is the chat's default as *v22 preview* (2026-12-01); then `big_facts` tuning and bench1000 |
+| 22 | [0021](specs/0021-big-student.md) | `final/big` | 11-23 → | 10B / 22.5B | v20 grown to 287.7M (2 + 24 + 2 blocks, the last 8 core blocks a loop run 1–3 times), shelves + 397k fact pairs incl. basic facts from Simple Wikipedia; arithmetic (from 4.14B) and logic, time and answer-form skills (from ~4.4B) written by a program | – | **trained**, 10B tokens at a 3e-5 peak (11-23 → 12-05; the first try at 1e-4 stopped); probe at 3.53B + 20M facts: bench1000 **612**, knowledge 155; 7.0B is the chat's default as *v22 preview* (2026-12-01); at 10B bench1000 **729**, knowledge 170; `big_facts` tuning next |
 
 **Tokens: run / in all** — tokens read in that run / in the model's whole life. **Chat** — 160 sampled questions, counted right by a
 pattern (`scripts/hf/spot_check.py`). **Bench** — 100 questions asked once, greedy (`scripts/hf/bench.py`). Validation is compared in bits
@@ -113,6 +113,8 @@ from fact tables, none of them in the tuning data; between two models a differen
 | 21 | `facts3_r1` … `r5` | 12.5B | **541, 539, 548, 530, 537** |
 | 22 | `big` at 3.53B + 20M facts (probe, GPU; v20 547 there) | 16.0B | **612** |
 | 22 | `big` at 7.0B, no facts tuning (v22 preview, MPS) | 19.5B | **737** (637 without arithmetic) |
+| 22 | `big` at 8.3B, no facts tuning (MPS) | 20.8B | **725** |
+| 22 | `big/final` at 10B, no facts tuning (MPS) | 22.5B | **729** (knowledge 170) |
 
 - The one big step is conversation tuning (v5 → v6, +172); everything after it is within ~20 points, about the size of chance.
 - Ten billion tokens of school text raised completing (71 → 79–83) and yes/no (118 → 124), but not knowledge asked as a
@@ -130,6 +132,8 @@ from fact tables, none of them in the tuning data; between two models a differen
 - At 7.0B tokens, before any facts tuning, it scores 737 (2026-12-02): knowledge 169, completing 105, memory 116. Its
   arithmetic is 100 of 100, but bench1000 asks the same small-number table that `arith.py` teaches, so that part no
   longer tells models apart; without it 637 against v20's 541.
+- The run ended at 10B tokens (2026-12-05) with 729: from 7.0B (737) and 8.3B (725) on the score stays at ~730, within
+  chance, though the shelves' loss still fell. The next step is the facts tuning (`big_facts`), as v20 was made.
 
 **Next:**
 1. ~~`talk10b` as a release~~: failed [0017](specs/0017-talk10.md) G1 (shelves +0.03–0.06); `bil10` was published as `v15-12488M`.

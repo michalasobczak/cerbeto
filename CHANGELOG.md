@@ -2,6 +2,13 @@
 
 What has actually been delivered, by date (newest first). Intent of changes: `specs/`. Proof: tests.
 
+## 2026-12-05 — big's run ended at 10B tokens: bench1000 729
+
+[0021](specs/0021-big-student.md): `big/final` (287.7M, 10.0B tokens, 11-23 → 12-05). Validation: edu 12 3.159,
+textbooks 2.171, speech 3.047. bench1000 (K = 2, MacBook's GPU): **729**, knowledge 170, completing 107, memory 113; at
+8.3B 725, at 7.0B 737, so the score has stayed at ~730 since 7.0B. `big_facts` (facts2's tuning, 50M tokens) started on
+`big/final`.
+
 ## 2026-12-03 — Architecture diagrams in the README
 
 README: an Architecture section with two Mermaid diagrams, the 287.7M model (prelude, core, the 8-block loop run K
