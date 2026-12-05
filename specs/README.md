@@ -25,5 +25,6 @@ One file per change, in Rondo's sections (TL;DR, Abstract, Objective, … Contro
 | [0019](0019-voice-chat-panel.md) voice chat panel: the admin talks to Cerbeto (Agentaro voice mode + `cerbeto serve`) | implemented (2026-11-21): `cerbeto serve` + the panel at 127.0.0.1:8766; E2E with voice pending |
 | [0020](0020-fact-questions.md) fact questions from the shelves, then tuning | released (2026-11-22) as `v20-12538M`: bench1000 547, knowledge 120/280 |
 | [0021](0021-big-student.md) a larger student (~290M) grown from v20, with basic facts in its data | in progress (2026-11-23): `big` training (10B tokens at a 3e-5 peak, loop in the core; probe at 3.53B: bench1000 612, G3 passes; 7.0B: 737; run ended 12-05 at 10B: 729; `big_facts` tuning next) |
+| [0022](0022-rsi.md) learning from its own right answers (RSI): 8 samples, a program checker, tuning on the right ones | agreed (2026-12-05); waits for `big_facts` |
 
 Source document of the MVP: [source-mvp-specification.md](source-mvp-specification.md).

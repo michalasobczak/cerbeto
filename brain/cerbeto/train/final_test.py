@@ -223,6 +223,13 @@ for _d in (ARM_K, ARM_SHELF_MIX, ARM_VALID, ARM_TURNS, ARM_PAIR_MIX, ARM_LR, ARM
     _d["big_facts"] = _d["facts2"]
 ARM_K["big_facts"] = ARM_K["big"]
 ARM_START["big_facts"] = CKPT / "big" / "final"
+# facts2's recipe as it was (1e-5, facts and talk2 only) lifted big's shelf validation by 0.13 in 9M tokens (2026-12-05):
+# big ended at 3e-6 (its cosine floor), so 1e-5 was a 3x jump, and arithmetic and skills were missing from the pairs.
+# Now (the user's choice): 5e-6 after 100 steps, cosine to 5e-7; big's shelves; every other step pairs, half of them the
+# fact questions, the rest big's arithmetic, skills and talk2 in big's proportions.
+ARM_LR["big_facts"] = (5e-6, 100)
+ARM_SHELF_MIX["big_facts"] = ARM_SHELF_MIX["big"]
+ARM_PAIR_MIX["big_facts"] = {"facts": 0.5, **{k: v * 0.5 / 0.75 for k, v in ARM_PAIR_MIX["big"].items() if k != "facts"}}
 BY_TOKENS.add("big_facts")
 MAX_PASSES = 4
 REWARM = 200
