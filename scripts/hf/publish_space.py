@@ -15,7 +15,7 @@ from pathlib import Path
 from huggingface_hub import hf_hub_download
 from huggingface_hub.errors import EntryNotFoundError
 
-from _hub import SPACE, api
+from _hub import MODEL_REPO, SPACE, api
 
 ap = argparse.ArgumentParser()
 ap.add_argument("tag")
@@ -29,6 +29,8 @@ ap.add_argument("--default", action="store_true")
 ap.add_argument("--keep", action="store_true")
 ap.add_argument("--remove", action="store_true")
 ap.add_argument("--replace", action="store_true", help="drop every other preview, then squash the Space's history")
+ap.add_argument("--remote", action="store_true", help="keep the int8 model in the model repo (models/<tag>/), not in the Space: "
+                "the Space has 1 GB in all, the model repo no such limit; the page loads it from there")
 a = ap.parse_args()
 
 here, model = Path(__file__).parent, Path("/tmp/web/model")
@@ -48,11 +50,21 @@ if not a.remove:
     for k in ("params", "mb"):
         if getattr(a, k) or (old or {}).get(k):
             entry[k] = getattr(a, k) or old[k]
+    if a.remote or (old or {}).get("base"):
+        entry["base"] = f"https://huggingface.co/{MODEL_REPO}/resolve/main/"
     models.insert(0 if a.default or not models else len(models), entry)
 
 # each checkpoint in its own folder: browsers cache the model by its address, so a new tag is always downloaded
 site = Path("/tmp/web/site"); shutil.rmtree(site, ignore_errors=True); site.mkdir(parents=True)
-if not a.remove and not a.keep:
+if a.remote and not a.remove and not a.keep:
+    rem = Path("/tmp/web/remote"); shutil.rmtree(rem, ignore_errors=True); (rem / "onnx").mkdir(parents=True)
+    for f in model.glob("*.json"):
+        shutil.copy(f, rem / f.name)
+    shutil.copy(model / "onnx/model_quantized.onnx", rem / "onnx/model_quantized.onnx")
+    hub.upload_folder(folder_path=str(rem), repo_id=MODEL_REPO, path_in_repo=f"models/{a.tag}",
+                      commit_message=f"{a.tag}: int8 ONNX for the chat Space")
+    shutil.rmtree(rem)
+elif not a.remove and not a.keep:
     dst = site / "models" / a.tag; (dst / "onnx").mkdir(parents=True)
     for f in model.glob("*.json"):
         shutil.copy(f, dst / f.name)

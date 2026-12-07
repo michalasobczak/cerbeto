@@ -325,7 +325,7 @@ $("#temp").oninput = e => $("#tv").textContent = e.target.value;
 $("#reset").onclick = () => { if (busy) return; history = []; [...log.querySelectorAll(".msg:not(.lang)")].forEach(m => m.remove()); add("sys", "New conversation."); };
 examples();
 worker.onerror = e => { $("#status") && ($("#status").textContent = "Could not start the model: " + e.message); };
-worker.postMessage({ type: "load", tag: MODEL.tag, base: new URL("./", location.href).href });
+worker.postMessage({ type: "load", tag: MODEL.tag, base: MODEL.base || new URL("./", location.href).href });   // base: the model repo for models kept there
 </script>
 </body>
 </html>
