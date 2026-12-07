@@ -53,8 +53,9 @@ if not a.remove:
     if a.remote or (old or {}).get("base"):
         entry["base"] = f"https://huggingface.co/{MODEL_REPO}/resolve/main/"
     models.insert(0 if a.default or not models else len(models), entry)
-num = lambda m: int(re.match(r"v(\d+)", m["tag"])[1]) if re.match(r"v\d+", m["tag"]) else 10 ** 6
-models.sort(key=num, reverse=True)      # the picker in version order, newest first (the first one is what a new visitor gets)
+released = lambda m: re.fullmatch(r"v\d+-\d+M", m["tag"]) is not None
+models.sort(key=lambda m: (not released(m), -int(re.match(r"v?(\d*)", m["tag"])[1] or 0)))
+# the picker: released versions by number, newest first (the first one is what a new visitor gets), then tests
 
 # each checkpoint in its own folder: browsers cache the model by its address, so a new tag is always downloaded
 site = Path("/tmp/web/site"); shutil.rmtree(site, ignore_errors=True); site.mkdir(parents=True)
