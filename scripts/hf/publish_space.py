@@ -9,7 +9,7 @@ every model in models.json, so visitors can compare them; --default puts this on
 --replace: this preview replaces every other preview (list and files), then the history is squashed: the Space has 1 GB in all,
 history included, so it holds the published version and the newest preview.
 """
-import argparse, json, shutil
+import argparse, json, re, shutil
 from pathlib import Path
 
 from huggingface_hub import hf_hub_download
@@ -53,6 +53,8 @@ if not a.remove:
     if a.remote or (old or {}).get("base"):
         entry["base"] = f"https://huggingface.co/{MODEL_REPO}/resolve/main/"
     models.insert(0 if a.default or not models else len(models), entry)
+num = lambda m: int(re.match(r"v(\d+)", m["tag"])[1]) if re.match(r"v\d+", m["tag"]) else 10 ** 6
+models.sort(key=num, reverse=True)      # the picker in version order, newest first (the first one is what a new visitor gets)
 
 # each checkpoint in its own folder: browsers cache the model by its address, so a new tag is always downloaded
 site = Path("/tmp/web/site"); shutil.rmtree(site, ignore_errors=True); site.mkdir(parents=True)

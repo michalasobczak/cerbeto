@@ -96,7 +96,7 @@ footer{color:var(--mut);font-size:12px;margin-top:6px}.phone{display:none}
   <form id="f"><input type="text" id="q" placeholder="Write in English… e.g. Tell me a story about a cat." autocomplete="off" disabled><button class="send" id="send" disabled>Send</button></form>
   <div class="opts">
     <span class="mode" id="mode"><button type="button" data-m="chat" class="on">Chat</button><button type="button" data-m="complete" title="the model continues your text, as it read texts in training">Complete a sentence</button></span>
-    <label>temperature <input type="range" id="temp" min="0" max="1.2" step="0.1" value="0.7"><span id="tv">0.7</span></label>
+    <label>temperature <input type="range" id="temp" min="0" max="1.2" step="0.1" value="0.2"><span id="tv">0.2</span></label>
     <label><input type="checkbox" id="mem"> remember the conversation</label>
     <button class="link" id="reset" type="button">new conversation</button>
     <button class="link phone" id="toex" type="button">examples ↓</button>
@@ -295,23 +295,23 @@ const PARAMS = MODEL.params || "106.8M";      // models.json may give params and
 document.querySelectorAll(".params").forEach(e => e.textContent = PARAMS);
 $("#psize").textContent = Math.round(parseFloat(PARAMS)) + "M"; $("#mb").textContent = MODEL.mb || 110;
 
-// how many tokens the model has read in its whole life, on a 20B scale, 1000B for comparison
+// how many tokens the model has read in its whole life, on a 25B scale (v22 read 22.5B), 1000B for comparison
 // (only the tokens already read are filled; the orange tick = the model in this page)
-const BASE = 391e6, NOW = MODEL.tokens;
+const BASE = 391e6, NOW = MODEL.tokens, SCALE = 25e9;
 const M = x => x >= 1e12 ? x / 1e12 + "T" : x >= 1e9 ? (x / 1e9).toFixed(2).replace(/\.?0+$/, "") + "B" : Math.round(x / 1e6) + "M";
 const STAGES = [
-  ["Nursery + preschool", BASE, 0, 20e9, `<b>${M(BASE)} tokens</b> — nursery 300M, preschool 11M, first conversations 80M.`],
-  ["This model", NOW, 0, 20e9, `<b>${M(NOW)} tokens</b> read in its whole life by the model on this page.`],
+  ["Nursery + preschool", BASE, 0, SCALE, `<b>${M(BASE)} tokens</b> — nursery 300M, preschool 11M, first conversations 80M.`],
+  ["This model", NOW, 0, SCALE, `<b>${M(NOW)} tokens</b> read in its whole life by the model on this page.`],
   ["Big labs", NOW, 0, 1e12, `Big labs train models this size on <b>1–2T tokens</b>; Cerbeto is the tick at the left.`]];
 function stage(i) {
   const [, v, , scale, text] = STAGES[i];
-  $("#fill").style.width = (100 * v / scale) + "%";
-  $("#now").style.left = Math.max(0.3, 100 * NOW / scale) + "%";
+  $("#fill").style.width = Math.min(100, 100 * v / scale) + "%";
+  $("#now").style.left = Math.min(99.7, Math.max(0.3, 100 * NOW / scale)) + "%";
   $("#scale").textContent = "scale 0 – " + M(scale);
   $("#what").innerHTML = text;
   document.querySelectorAll("#stages button").forEach((b, j) => b.classList.toggle("on", j === i));
 }
-for (const [goal, idx] of [["20B scale", [0, 1]], ["1000B reference", [2]]]) {     // a bracket per goal
+for (const [goal, idx] of [[M(SCALE) + " scale", [0, 1]], ["1000B reference", [2]]]) {     // a bracket per goal
   const g = document.createElement("div"); g.className = "grp"; g.innerHTML = `<span>${goal}</span>`;
   for (const i of idx) { const b = document.createElement("button"); b.type = "button"; b.textContent = STAGES[i][0]; b.onclick = () => stage(i); g.appendChild(b); }
   $("#stages").appendChild(g);
