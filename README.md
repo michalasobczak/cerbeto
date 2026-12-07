@@ -2,8 +2,8 @@
 
 *Cerbeto* (Esperanto: *cerbo* "brain" + *-et-* diminutive) — "little brain".
 
-A small English language model trained from random weights: 112.1M parameters (a 287.7M one in training), raised like a child (nursery → preschool) and then fed
-more and more text. Try it in the browser: **[chat on Hugging Face](https://huggingface.co/spaces/michalasobczak/cerbeto-chat)** (pick a
+A small English language model trained from random weights, raised like a child (nursery → preschool) and then fed
+more and more text. The last version is **v22**, 287.7M parameters after 22.5B tokens. **The project ended on 2026-12-07** (see [Where it ended](#where-it-ended)). Try it in the browser: **[chat on Hugging Face](https://huggingface.co/spaces/michalasobczak/cerbeto-chat)** (pick a
 model above the chat) · weights: **[michalasobczak/cerbeto](https://huggingface.co/michalasobczak/cerbeto)**.
 
 ![Cerbeto: where it started, where it is, the plan for 10B tokens on the 287.7M student](docs/cerbeto.gif)
@@ -11,8 +11,8 @@ model above the chat) · weights: **[michalasobczak/cerbeto](https://huggingface
 ## Architecture
 
 **The model** (the 287.7M student, [0021](specs/0021-big-student.md)): a decoder-only transformer whose last 8 core blocks
-form a loop. The loop runs K times with the same weights (K drawn from 1–3 in training, 2 in use), so the model can
-"think longer" without more parameters.
+form a loop. The loop runs K times with the same weights (K drawn from 1–3 in training, 2 in use), meant to let the
+model "think longer" without more parameters. In this form it most likely gives little or nothing (see [Where it ended](#where-it-ended)).
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,7 @@ flowchart LR
   HF --> LOC["local: cerbeto chat,<br/>serve with voice"]
 ```
 
-## Checkpoints (2026-11-23)
+## Checkpoints (2026-12-07)
 
 | # | Spec | Checkpoint | Date | Tokens: run / in all | What it is | In the chat | Results |
 |---|---|---|---|---|---|---|---|
@@ -76,7 +76,8 @@ flowchart LR
 | 19 | [0020](specs/0020-fact-questions.md) | `final/facts` | 11-21 | 50M / 12.5B | tuning of `bil10` on 145k fact questions from the shelves | – | bench1000 **525**, knowledge 117/280 (from 69), but shelf validation +0.11–0.22: forgot |
 | 20 | [0020](specs/0020-fact-questions.md) | **`v20-12538M`** (`final/facts2`) | 11-22 | 50M / 12.5B | the same with every other step on the shelves (less forgetting) | ✅ default | bench1000 **547**, knowledge 120/280, shelf validation +0.04–0.07: G3 missed by 0.02 |
 | 21 | [0021](specs/0021-big-student.md) | `final/facts3_r1` … `r5` | 11-22 → 11-23 | tuning / 12.5B | `facts2`'s recipe on more pairs (160k → 203k), then continued tuning from r3 | – | bench1000 530–548, knowledge 106–122: more pairs of the same kind do not move knowledge |
-| 22 | [0021](specs/0021-big-student.md) | `final/big` | 11-23 → | 10B / 22.5B | v20 grown to 287.7M (2 + 24 + 2 blocks, the last 8 core blocks a loop run 1–3 times), shelves + 397k fact pairs incl. basic facts from Simple Wikipedia; arithmetic (from 4.14B) and logic, time and answer-form skills (from ~4.4B) written by a program | – | **trained**, 10B tokens at a 3e-5 peak (11-23 → 12-05; the first try at 1e-4 stopped); probe at 3.53B + 20M facts: bench1000 **612**, knowledge 155; 7.0B is the chat's default as *v22 preview* (2026-12-01); at 10B bench1000 **729**, knowledge 170; `big_facts` tuning next |
+| 22 | [0021](specs/0021-big-student.md) | **`v22-22543M`** (`final/big`) | 11-23 → 12-05 | 10B / 22.5B | v20 grown to 287.7M (2 + 24 + 2 blocks, the last 8 core blocks a loop run 1–3 times), shelves + 397k fact pairs incl. basic facts from Simple Wikipedia; arithmetic (from 4.14B) and logic, time and answer-form skills (from ~4.4B) written by a program | ✅ default | **the last version**: 10B tokens at a 3e-5 peak (the first try at 1e-4 stopped); probe at 3.53B + 20M facts: bench1000 **612**, knowledge 155; at 10B bench1000 **729**, knowledge 170; its facts tuning (`big_facts`) 716, not released |
+| 23 | [0022](specs/0022-rsi.md), [0023](specs/0023-smollm-reasoning.md) | `final/rsi_r1` … `rsi_r5` | 12-06 → 12-07 | ~15M per round / 22.5B | learning from its own right answers (RSI), checked by a program | – | trained kinds 34 → 62%, never-trained kinds 8.5 → 11.0% (SmolLM2-135M 9.9%), bench1000 727 at best: **stopped**, not released |
 
 **Tokens: run / in all** — tokens read in that run / in the model's whole life. **Chat** — 160 sampled questions, counted right by a
 pattern (`scripts/hf/spot_check.py`). **Bench** — 100 questions asked once, greedy (`scripts/hf/bench.py`). Validation is compared in bits
@@ -133,15 +134,33 @@ from fact tables, none of them in the tuning data; between two models a differen
   arithmetic is 100 of 100, but bench1000 asks the same small-number table that `arith.py` teaches, so that part no
   longer tells models apart; without it 637 against v20's 541.
 - The run ended at 10B tokens (2026-12-05) with 729: from 7.0B (737) and 8.3B (725) on the score stays at ~730, within
-  chance, though the shelves' loss still fell. The next step is the facts tuning (`big_facts`), as v20 was made.
+  chance, though the shelves' loss still fell. Its facts tuning (`big_facts`) scored 716 and was not released, so
+  `big/final` is published as `v22-22543M` (2026-12-07).
 
-**Next:**
+## Where it ended
+
+The project stopped on 2026-12-07 at v22. After it, learning from its own right answers (RSI, [0022](specs/0022-rsi.md))
+was tried with the goal of SmolLM2-135M's reasoning ([0023](specs/0023-smollm-reasoning.md)). Two conclusions:
+
+1. **The loop in the core, in this form, most likely gives little or nothing.** The last 8 core blocks are repeated K
+   times on their own output, with no input injected again; they were added late with zero outputs and trained at
+   K = 1–3 only. More passes at answer time do not help (K = 4: 10.4% on never-trained kinds of tasks, K = 2: 11.0%).
+2. **RSI built this way suffers from the data the model was trained on before.** RSI can only strengthen answers the
+   model already gives sometimes. The training data had no maths corpus, and its arithmetic and logic were short
+   templates written by a program, so the rounds learnt those templates (trained kinds 34 → 62%) while kinds never
+   trained on moved only 8.5 → 11.0%. Two-step problems (coins, sharing, ages) stay near zero. It is not a promising
+   direction on this data.
+
+For comparison: SmolLM2-135M-Instruct, trained on 2T tokens with maths and code, scores 9.9% on the same
+never-trained kinds; SmolLM2-360M-Instruct 33.8%.
+
+**Next (history; the project has ended):**
 1. ~~`talk10b` as a release~~: failed [0017](specs/0017-talk10.md) G1 (shelves +0.03–0.06); `bil10` was published as `v15-12488M`.
 2. ~~More data at the same size~~: `bil20` ([0018](specs/0018-twenty-billion.md)) cancelled at 2.16B of 20B (2026-11-21).
    **Instead, fact questions** ([0020](specs/0020-fact-questions.md)): a teacher writes hundreds of thousands of question
    → answer pairs from the shelf passages the student has read, each checked twice; then tuning of `bil10/final` on them,
    measured on the 1000-question benchmark. Done: `v20-12538M` is the chat's default (2026-11-22); more pairs did not help (row 21).
-3. **Now: a larger student with basic facts** ([0021](specs/0021-big-student.md)): v20 grown to 287.7M, the last 8 core
+3. ~~A larger student with basic facts~~ (done, v22) ([0021](specs/0021-big-student.md)): v20 grown to 287.7M, the last 8 core
    blocks a loop, 10B tokens of the shelves with 397k fact pairs (basic facts from the openings of the most mentioned Simple
    Wikipedia articles among them), and from ~4.1B arithmetic, logic, time and answer-form problems written by a program;
    then facts2's tuning. Gate: bench1000 and knowledge each +25 on v20 (passed by the probe at 3.53B: 612, knowledge 155; at 7.0B 737, knowledge 169).
@@ -163,18 +182,18 @@ uv run pytest
 ```
 Download a published version from Hugging Face and talk to it in the terminal:
 ```bash
-uv run hf download michalasobczak/cerbeto --revision v20-12538M --local-dir ../checkpoints/hf/v20
+uv run hf download michalasobczak/cerbeto --revision v22-22543M --local-dir ../checkpoints/hf/v22
 ```
 ```bash
-uv run cerbeto chat --checkpoint ../checkpoints/hf/v20 --k 1
+uv run cerbeto chat --checkpoint ../checkpoints/hf/v22 --k 2
 ```
 Talk to it by voice (http://127.0.0.1:8766):
 ```bash
-uv run cerbeto serve --checkpoint ../checkpoints/hf/v20 --device cpu
+uv run cerbeto serve --checkpoint ../checkpoints/hf/v22 --device cpu --k 2
 ```
 The 1000-question benchmark of a published version (a hub tag or a checkpoint folder):
 ```bash
-uv run --with huggingface_hub python ../scripts/hf/bench1000.py v20-12538M
+uv run --with huggingface_hub python ../scripts/hf/bench1000.py v22-22543M
 ```
 The training panel (http://127.0.0.1:8765):
 ```bash

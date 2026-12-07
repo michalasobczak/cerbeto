@@ -2,6 +2,24 @@
 
 What has actually been delivered, by date (newest first). Intent of changes: `specs/`. Proof: tests.
 
+## 2026-12-07 — v22 released; the project ends
+
+[0021](specs/0021-big-student.md): `big/final` (287.7M, 10.0B tokens, 22.5B in all) is published as **`v22-22543M`**,
+the last version: bench1000 729, knowledge 170. Its facts tuning (`big_facts`, 716) was not released.
+
+[0022](specs/0022-rsi.md), [0023](specs/0023-smollm-reasoning.md): learning from its own right answers (RSI), five
+rounds from `big/final`. Kinds trained on rose 34 → 62% (pass@1), kinds never trained on only 8.5 → 11.0%
+(SmolLM2-135M-Instruct 9.9%, SmolLM2-360M-Instruct 33.8%); more rounds of the same kinds lowered bench1000 (711–719).
+Majority voting over 8 samples adds ~1 point, K = 4 at answer time none.
+
+Conclusions, and the reason the project stops: the loop in the core, in this form, most likely gives little or nothing;
+RSI built this way is limited by the training data (no maths corpus, arithmetic and logic only as program templates), so
+it is not a promising direction.
+
+- New: `rsi_tasks.py` with `rsi_hard.py`, `rsi_wide.py` and the held-out `rsi_heldout.py`; `rsi_sample.py`;
+  `scripts/hf/rsi_round.py`, `rsi_g0.py`, `bench1000_fast.py` (batched), `smol_eval.py` (SmolLM2 on the same checker),
+  `vote.py`, `loop_probe.py`; arms `rsi`, `rsi_hi`, `rsi_lo` in `final_test.py`.
+
 ## 2026-12-05 — big's run ended at 10B tokens: bench1000 729
 
 [0021](specs/0021-big-student.md): `big/final` (287.7M, 10.0B tokens, 11-23 → 12-05). Validation: edu 12 3.159,

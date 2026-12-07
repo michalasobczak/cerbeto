@@ -24,7 +24,8 @@ One file per change, in Rondo's sections (TL;DR, Abstract, Objective, … Contro
 | [0018](0018-twenty-billion.md) twenty billion more tokens on the same shelves | cancelled (2026-11-21) at 2.16B of 20B: more text did not move the answers; the cards go to 0020 |
 | [0019](0019-voice-chat-panel.md) voice chat panel: the admin talks to Cerbeto (Agentaro voice mode + `cerbeto serve`) | implemented (2026-11-21): `cerbeto serve` + the panel at 127.0.0.1:8766; E2E with voice pending |
 | [0020](0020-fact-questions.md) fact questions from the shelves, then tuning | released (2026-11-22) as `v20-12538M`: bench1000 547, knowledge 120/280 |
-| [0021](0021-big-student.md) a larger student (~290M) grown from v20, with basic facts in its data | in progress (2026-11-23): `big` training (10B tokens at a 3e-5 peak, loop in the core; probe at 3.53B: bench1000 612, G3 passes; 7.0B: 737; run ended 12-05 at 10B: 729; `big_facts` tuning next) |
-| [0022](0022-rsi.md) learning from its own right answers (RSI): 8 samples, a program checker, tuning on the right ones | agreed (2026-12-05); waits for `big_facts` |
+| [0021](0021-big-student.md) a larger student (~290M) grown from v20, with basic facts in its data | done (2026-12-07): `big/final` (10B tokens, bench1000 729) released as `v22-22543M`; `big_facts` 716, not released |
+| [0022](0022-rsi.md) learning from its own right answers (RSI): 8 samples, a program checker, tuning on the right ones | stopped (2026-12-07): held-out kinds 8.5 → 11.0 only; limited by the training data |
+| [0023](0023-smollm-reasoning.md) reasoning at the level of SmolLM2-135M, judged on kinds of tasks never trained on | stopped (2026-12-07): level with SmolLM2-135M (11.0 vs 9.9); Cerbeto ends at v22 |
 
 Source document of the MVP: [source-mvp-specification.md](source-mvp-specification.md).

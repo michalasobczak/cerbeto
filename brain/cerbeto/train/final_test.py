@@ -231,6 +231,25 @@ ARM_LR["big_facts"] = (5e-6, 100)
 ARM_SHELF_MIX["big_facts"] = ARM_SHELF_MIX["big"]
 ARM_PAIR_MIX["big_facts"] = {"facts": 0.5, **{k: v * 0.5 / 0.75 for k, v in ARM_PAIR_MIX["big"].items() if k != "facts"}}
 BY_TOKENS.add("big_facts")
+# spec 0022 (`rsi`, 2026-12-06): learning from its own right answers. big_facts (5e-6, half the pairs facts) took
+# bench1000 from 729 to 716, so the round is gentler: big's shelves and pair mix, a quarter of the pairs the round's kept
+# answers (`--rsi`, scripts/hf/rsi_round.py), 3e-6 (big's floor) after 100 steps, cosine to 3e-7; from `--start`
+# (big/final for round 1, then each round's result).
+ARM_RSI = {}
+for _d in (ARM_K, ARM_SHELF_MIX, ARM_VALID, ARM_TURNS, ARM_FACTS, ARM_PAIR_STEPS):
+    _d["rsi"] = _d["big_facts"]
+ARM_START["rsi"] = CKPT / "big" / "final"
+ARM_PAIR_MIX["rsi"] = {"rsi": 0.25, **{k: v * 0.75 for k, v in ARM_PAIR_MIX["big"].items()}}
+ARM_LR["rsi"] = (3e-6, 100)
+BY_TOKENS.add("rsi")
+for _d in (ARM_K, ARM_SHELF_MIX, ARM_VALID, ARM_TURNS, ARM_FACTS, ARM_PAIR_STEPS, ARM_START, ARM_PAIR_MIX):
+    _d["rsi_hi"] = _d["rsi"]                       # the same round at twice the learning rate, on another card
+ARM_LR["rsi_hi"] = (6e-6, 100)
+BY_TOKENS.add("rsi_hi")
+for _d in (ARM_K, ARM_SHELF_MIX, ARM_VALID, ARM_TURNS, ARM_FACTS, ARM_PAIR_STEPS, ARM_START, ARM_LR):
+    _d["rsi_lo"] = _d["rsi"]                       # round 3 at 3e-6 forgot (bench1000 719): half the share of own answers
+ARM_PAIR_MIX["rsi_lo"] = {"rsi": 0.12, **{k: v * 0.88 for k, v in ARM_PAIR_MIX["big"].items()}}
+BY_TOKENS.add("rsi_lo")
 MAX_PASSES = 4
 REWARM = 200
 
@@ -369,7 +388,7 @@ class Pairs:
     share has 2–5 turns that change the subject — a story, then a question about it, about the student or a lesson —
     so the student learns to answer the last turn, using the earlier ones only when it is asked about them."""
     def __init__(self, seed: int = 0, mix: dict | None = None, turns: tuple[int, int] = (2, 5), vocab: int = 8192,
-                 qa_file=None, facts_file=None):
+                 qa_file=None, facts_file=None, rsi_file=None):
         self.rng = random.Random(seed)
         self.mix = mix or PAIR_MIX
         self.turns = turns
@@ -383,6 +402,9 @@ class Pairs:
         self.facts = talk_data.load_qa(facts_file) if "facts" in self.mix else []
         if "facts" in self.mix and len(self.facts) < 10_000:
             raise RuntimeError(f"only {len(self.facts)} fact questions in {facts_file}")
+        self.rsi = talk_data.load_qa(rsi_file) if "rsi" in self.mix else []
+        if "rsi" in self.mix and len(self.rsi) < 100:
+            raise RuntimeError(f"only {len(self.rsi)} kept answers in {rsi_file}")
 
     def one(self, kind: str) -> tuple[str, str]:
         if kind == "story":
@@ -461,6 +483,8 @@ class Pairs:
                 out.append(self.chain(self.rng.sample(self.qa, self.rng.randint(*self.turns)), budget))
             elif kind == "facts":                    # 1-4 fact questions in a row: answer the last one
                 out.append(self.chain(self.rng.sample(self.facts, self.rng.randint(1, 4)), budget))
+            elif kind == "rsi":                      # spec 0022: the student's own right answers, 1-3 in a row
+                out.append(self.chain(self.rng.sample(self.rsi, self.rng.randint(1, 3)), budget))
             elif kind == "arith":                    # 2-6 sums written by a program: answer the last one
                 out.append(self.chain([arith.problem(self.rng) for _ in range(self.rng.randint(2, 6))], budget))
             elif kind == "skills":                   # 2-6 logic, time or form problems written by a program
@@ -633,7 +657,7 @@ def train(arm: str, tokens: float, seed: int = 0, bf16: bool = True, *, name: st
              for s in ARM_VALID.get(arm, ("s0_speech", "s0_stories"))}
     rng = np.random.default_rng(seed + state["step"])
     pairs = Pairs(seed + state["step"], ARM_PAIR_MIX.get(arm), ARM_TURNS.get(arm, (2, 5)), vocab=vocab, qa_file=ARM_QA.get(arm),
-                  facts_file=ARM_FACTS.get(arm))
+                  facts_file=ARM_FACTS.get(arm), rsi_file=ARM_RSI.get(arm))
     stop = {"now": False}
     signal.signal(signal.SIGINT, lambda *_: stop.update(now=True))
     log = (run / "log.jsonl").open("a")
@@ -869,7 +893,7 @@ def add_probes(name: str) -> dict:
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("what", choices=["train", "eval", "probes", "grow"])
-    p.add_argument("arm", help="control | grown | deep | mid | bil | talk | talk2 | v16k | vext | bil2 | honest | bil10 | talk10 | talk10b | bil20 | facts | facts2 | facts3 | big | big_facts (grow: big; eval also: v0017)")
+    p.add_argument("arm", help="control | grown | deep | mid | bil | talk | talk2 | v16k | vext | bil2 | honest | bil10 | talk10 | talk10b | bil20 | facts | facts2 | facts3 | big | big_facts | rsi (grow: big; eval also: v0017)")
     p.add_argument("--tokens", type=float, default=80e6)
     p.add_argument("--fp32", action="store_true", help="no bf16 mixed precision")
     p.add_argument("--name", help="train: run folder (default the arm), e.g. a baseline beside a DiLoCo run")
@@ -877,11 +901,14 @@ def main() -> None:
     p.add_argument("--max-temp", type=int, help="train: pause between steps to keep the NVIDIA card under this (C)")
     p.add_argument("--start", type=Path, help="train: start from this checkpoint instead of the arm's (continued tuning)")
     p.add_argument("--facts", type=Path, help="train: fact pairs from this file instead of the arm's")
+    p.add_argument("--rsi", type=Path, help="train: the round's kept answers (arm rsi, spec 0022)")
     a = p.parse_args()
     if a.start:
         ARM_START[a.arm] = a.start.resolve()
     if a.facts:
         ARM_FACTS[a.arm] = a.facts.resolve()
+    if a.rsi:
+        ARM_RSI[a.arm] = a.rsi.resolve()
     if a.what == "grow":
         grow_big(pick_device())
     elif a.what == "train":

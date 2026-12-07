@@ -45,7 +45,7 @@ Mac mini.
 
 ## 5. Additional Information
 - **Why a local teacher:** no costs, no limits, and no shelf text leaves our machines.
-- **Why Qwen3-8B in AWQ:** 5.7 GB leaves ~5 GB of the 3060's 12 GB for the batch, so vLLM serves dozens of passages at
+- **Why Qwen3-8B in AWQ:** 5.7 GB leaves ~5 GB of the card's 12 GB for the batch, so vLLM serves dozens of passages at
   once; the 14B (9.3 GB) would leave room for a few.
 - **bench1000 stays clean:** the merge drops pairs close to its questions; the 64 already in `qa_teacher.jsonl` were left
   out of bench1000 when it was built.
