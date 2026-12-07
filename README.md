@@ -154,18 +154,6 @@ was tried with the goal of SmolLM2-135M's reasoning ([0023](specs/0023-smollm-re
 For comparison: SmolLM2-135M-Instruct, trained on 2T tokens with maths and code, scores 9.9% on the same
 never-trained kinds; SmolLM2-360M-Instruct 33.8%.
 
-**Next (history; the project has ended):**
-1. ~~`talk10b` as a release~~: failed [0017](specs/0017-talk10.md) G1 (shelves +0.03–0.06); `bil10` was published as `v15-12488M`.
-2. ~~More data at the same size~~: `bil20` ([0018](specs/0018-twenty-billion.md)) cancelled at 2.16B of 20B (2026-11-21).
-   **Instead, fact questions** ([0020](specs/0020-fact-questions.md)): a teacher writes hundreds of thousands of question
-   → answer pairs from the shelf passages the student has read, each checked twice; then tuning of `bil10/final` on them,
-   measured on the 1000-question benchmark. Done: `v20-12538M` is the chat's default (2026-11-22); more pairs did not help (row 21).
-3. ~~A larger student with basic facts~~ (done, v22) ([0021](specs/0021-big-student.md)): v20 grown to 287.7M, the last 8 core
-   blocks a loop, 10B tokens of the shelves with 397k fact pairs (basic facts from the openings of the most mentioned Simple
-   Wikipedia articles among them), and from ~4.1B arithmetic, logic, time and answer-form problems written by a program;
-   then facts2's tuning. Gate: bench1000 and knowledge each +25 on v20 (passed by the probe at 3.53B: 612, knowledge 155; at 7.0B 737, knowledge 169).
-4. Honest answers ([0013](specs/0013-honest-answers.md)).
-
 ## More
 - [docs/cerbeto.gif](docs/cerbeto.gif) — an animated overview: why, what was learned, what v22 could bring.
 - [CHANGELOG.md](CHANGELOG.md) — what was done and measured, by date (every phase in detail).
