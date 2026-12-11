@@ -11,6 +11,15 @@ weights: **[michalasobczak/cerbeto](https://huggingface.co/michalasobczak/cerbet
 
 ## What we learned
 
+Two conclusions:
+
+- **Yes, a model can be trained from scratch that holds a conversation, does simple arithmetic and knows a little
+  about the world.**
+- **It takes a great deal of training to get from barely usable to properly usable.** v22 read 22.5B tokens and is
+  still at the barely usable end.
+
+In detail:
+
 1. **Tuning on the answering form gives the big jumps; reading more text does not.** Conversation tuning lifted v5 → v6
    from 316 to 488 on bench1000. Ten billion more tokens of school text (v15) moved it only to 503.
 2. **Facts must be taught as questions.** Facts read as text are not reached by the answering form. Fact-question pairs
