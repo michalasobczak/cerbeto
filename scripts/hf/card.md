@@ -20,6 +20,10 @@ datasets:
 
 # Cerbeto — a small language model raised like a child
 
+**Yes, a model can be trained from scratch that holds a conversation, does simple arithmetic and knows a little
+about the world. But it takes a great deal of training to get from barely usable to properly usable:** v22 read 22.5B
+tokens and is still at the barely usable end.
+
 Cerbeto is a small language model trained from scratch, grown step by step like a child:
 nursery → preschool → school. The last version, v22, has 287.7M parameters (earlier versions 106.8M–112.1M); the project ended on 2026-12-07. This checkpoint is **{TAG}**.
 

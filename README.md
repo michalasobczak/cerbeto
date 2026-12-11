@@ -2,10 +2,9 @@
 
 *Cerbeto* (Esperanto: *cerbo* "brain" + *-et-* diminutive) — "little brain".
 
-- **Yes, a model can be trained from scratch that holds a conversation, does simple arithmetic and knows a little
-  about the world.**
-- **It takes a great deal of training to get from barely usable to properly usable.** v22 read 22.5B tokens and is
-  still at the barely usable end.
+**Yes, a model can be trained from scratch that holds a conversation, does simple arithmetic and knows a little
+about the world. But it takes a great deal of training to get from barely usable to properly usable:** v22 read 22.5B
+tokens and is still at the barely usable end.
 
 A small English language model trained from random weights, raised like a child (nursery → preschool) and then fed
 more and more text. **The project ended on 2026-12-07.** The last version is **v22**: 287.7M parameters, 22.5B tokens.
