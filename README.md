@@ -2,6 +2,11 @@
 
 *Cerbeto* (Esperanto: *cerbo* "brain" + *-et-* diminutive) — "little brain".
 
+- **Yes, a model can be trained from scratch that holds a conversation, does simple arithmetic and knows a little
+  about the world.**
+- **It takes a great deal of training to get from barely usable to properly usable.** v22 read 22.5B tokens and is
+  still at the barely usable end.
+
 A small English language model trained from random weights, raised like a child (nursery → preschool) and then fed
 more and more text. **The project ended on 2026-12-07.** The last version is **v22**: 287.7M parameters, 22.5B tokens.
 Try it: **[chat on Hugging Face](https://huggingface.co/spaces/michalasobczak/cerbeto-chat)** (runs in the browser) ·
@@ -10,15 +15,6 @@ weights: **[michalasobczak/cerbeto](https://huggingface.co/michalasobczak/cerbet
 ![Cerbeto: where it started, where it is, the plan for 10B tokens on the 287.7M student](docs/cerbeto.gif)
 
 ## What we learned
-
-Two conclusions:
-
-- **Yes, a model can be trained from scratch that holds a conversation, does simple arithmetic and knows a little
-  about the world.**
-- **It takes a great deal of training to get from barely usable to properly usable.** v22 read 22.5B tokens and is
-  still at the barely usable end.
-
-In detail:
 
 1. **Tuning on the answering form gives the big jumps; reading more text does not.** Conversation tuning lifted v5 → v6
    from 316 to 488 on bench1000. Ten billion more tokens of school text (v15) moved it only to 503.
